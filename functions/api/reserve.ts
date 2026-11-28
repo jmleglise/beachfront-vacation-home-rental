@@ -2,20 +2,66 @@ import { CLEANING_FEE, DOUBLE_BED_RATE, SEASON_PRICING, SINGLE_BED_RATE, TOWEL_R
 
 type CFContext = {
   request: Request;
-  env: { TURNSTILE_SECRET_KEY: string; RESEND_API_KEY: string };
+  env: { TURNSTILE_SECRET_KEY?: string; TURNSTILE_HOSTNAMES?: string; RESEND_API_KEY: string };
+};
+
+// Doit correspondre a data-action / action du widget cote client (BookingConfigurator).
+const TURNSTILE_ACTION = "reserve";
+// Hostnames de production acceptes si TURNSTILE_HOSTNAMES n'est pas defini.
+const DEFAULT_TURNSTILE_HOSTNAMES = ["www.location-maison-mer.fr", "location-maison-mer.fr"];
+
+const jsonResponse = (body: unknown, status: number) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+/**
+ * Validation serveur du token Turnstile (navigateur -> /api/reserve -> siteverify).
+ * Echec ferme : secret absent, token invalide, timeout ou reponse non conforme => refus.
+ */
+const verifyTurnstile = async (context: CFContext, token: unknown): Promise<boolean> => {
+  const secret = context.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return false;
+  if (typeof token !== "string" || token.length === 0 || token.length > 2048) return false;
+
+  const allowedHostnames = (context.env.TURNSTILE_HOSTNAMES || "")
+    .split(",")
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean);
+  const hostnames = allowedHostnames.length > 0 ? allowedHostnames : DEFAULT_TURNSTILE_HOSTNAMES;
+
+  const body = new URLSearchParams({ secret, response: token });
+  const remoteip = context.request.headers.get("CF-Connecting-IP");
+  if (remoteip) body.append("remoteip", remoteip);
+
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return false;
+    const outcome = (await res.json()) as { success?: boolean; action?: string; hostname?: string };
+    return (
+      outcome.success === true &&
+      outcome.action === TURNSTILE_ACTION &&
+      typeof outcome.hostname === "string" &&
+      hostnames.includes(outcome.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
 };
 
 export const onRequestPost = async (context: CFContext) => {
+  if (!context.env.TURNSTILE_SECRET_KEY) {
+    return jsonResponse({ error: "Captcha not configured" }, 500);
+  }
   try {
     const data = (await context.request.json()) as any;
 
-    const formData = new FormData();
-    formData.append("secret", context.env.TURNSTILE_SECRET_KEY || "1x0000000000000000000000000000000AA");
-    formData.append("response", data.turnstileToken);
-
-    const result = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { body: formData, method: "POST" });
-    const outcome = (await result.json()) as any;
-    if (!outcome.success) return new Response(JSON.stringify({ error: "Invalid captcha response" }), { status: 400 });
+    if (!(await verifyTurnstile(context, data?.turnstileToken))) {
+      return jsonResponse({ error: "Invalid captcha response" }, 403);
+    }
 
     let highNightsCount = 0;
     let lowNightsCount = 0;

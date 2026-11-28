@@ -24,3 +24,7 @@ pnpm-debug.log*
 .astro
 
 .codegpt
+
+# secrets locaux wrangler (Pages Functions)
+.dev.vars
+.dev.vars.*
