@@ -13,6 +13,19 @@ draft: false
 
 Située sur la côte normande, Ouistreham est une destination prisée pour ses plages, son charme et son patrimoine historique. Mais que faire lorsque le ciel se gâte et que la pluie s'invite à votre séjour ? Pas de panique, la ville et ses environs regorgent d'activités intéressantes pour les jours pluvieux. Voici une liste d'idées pour vous occuper et profiter pleinement de votre visite, même sous la pluie.
 
+<h2> Une séance de cinéma</h2>
+
+Le Cabieu à Ouistreham
+Pour une sortie en famille ou entre amis, ce cinéma local offre une programmation variée, des blockbusters aux films d'auteur, ainsi que des séances pour enfants. L'ambiance conviviale en fait un lieu idéal pour se réfugier lors des journées pluvieuses. https://ouistreham-rivabella.fr/sortir/cinema-le-cabieu/
+
+<h2> Tester les jeux en intérieur</h2>
+
+<h3> Escape games</h3>
+Des escape games sont disponibles à proximité pour une activité ludique et à l'abri des intempéries. https://www.olomap.fr/s/note+proximite-escape+game-ouistreham
+
+<h3> Bowling et laser game</h3>
+Idéal pour une sortie en famille, ces activités permettent de se défouler tout en passant un moment convivial. https://top10bowling.fr/07106821/Bowling_du_Calvados_%C3%A0_Mondeville
+
 <h2> Explorer le patrimoine et les châteaux</h2>
 
 <h3> Le Château de Bénouville</h3>
@@ -60,11 +73,6 @@ Quoi de mieux qu'une journée de détente pour oublier le mauvais temps ? Rendez
 <h3> Yoga et méditation</h3>
 Certains centres proposent également des cours de yoga ou de méditation pour vous recentrer tout en écoutant le bruit apaisant de la pluie.
 
-<h2> Une séance de cinéma</h2>
-
-Le Cabieu à Ouistreham
-Pour une sortie en famille ou entre amis, ce cinéma local offre une programmation variée, des blockbusters aux films d'auteur, ainsi que des séances pour enfants. L'ambiance conviviale en fait un lieu idéal pour se réfugier lors des journées pluvieuses. https://ouistreham-rivabella.fr/sortir/cinema-le-cabieu/
-
 <h2> Participer à des ateliers créatifs</h2>
 
 <h3> Cours de cuisine normande</h3>
@@ -91,14 +99,6 @@ Certains marchés de la région, comme celui de Caen, sont couverts et permetten
 <h2> Le calvados et la Route du Cidre</h2>
 
 Les chais des producteurs de calvados dans le Pays d’AugePartez à la découverte de la célèbre Route du Cidre dans le Pays d’Auge, où 18 producteurs vous ouvrent les portes de leurs chais. Profitez des visites guidées pour en apprendre davantage sur la fabrication du calvados, cette eau-de-vie emblématique de Normandie. Les dégustations proposées à la fin de chaque visite vous permettront d'apprécier la richesse et la variété des arômes du calvados. Un incontournable pour les amateurs de spiritueux et de traditions locales. https://www.calvados-tourisme.com/offre/route-du-cidre/
-
-<h2> Tester les jeux en intérieur</h2>
-
-<h3> Escape games</h3>
-Des escape games sont disponibles à proximité pour une activité ludique et à l'abri des intempéries. https://www.olomap.fr/s/note+proximite-escape+game-ouistreham
-
-<h3> Bowling et laser game</h3>
-Idéal pour une sortie en famille, ces activités permettent de se défouler tout en passant un moment convivial. https://top10bowling.fr/03486637/Bowling_du_Calvados_%C3%A0_Mondeville
 
 <h2> Découvrir les musées locaux</h2>
 

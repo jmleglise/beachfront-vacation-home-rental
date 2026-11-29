@@ -63,10 +63,11 @@ const keyFigures = [
   { value: t.key_beach_value, label: t.key_beach, icon: icons.beach },
 ];
 
-// Prix d'appel du bandeau de reservation : tarif le plus bas configure.
-const lowestRate = Math.min(
-  ...(Object.values(SEASON_PRICING).filter((v) => typeof v === "number") as number[]),
-);
+// Fourchette du bandeau de reservation : tarifs a la nuit hors remise 7 nuits
+// (basse saison -> haute saison), lus dans bookingConstants.
+const ctaText = t.cta_text
+  .replace("{min}", String(SEASON_PRICING.LOW_SHORT_RATE))
+  .replace("{max}", String(SEASON_PRICING.HIGH_SHORT_RATE));
 const bookUrl = slugSelector(config.book_now_button.link, lang as string);
 
 // Les 6 questions/reponses etaient deja redigees et rendues en HTML, mais
@@ -126,7 +127,7 @@ const arrow = `<svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke
       </ul>
 
       <!-- Introduction, pleine largeur -->
-      <div class="lead space-y-5 py-20 md:py-32">
+      <div class="lead space-y-5 pt-8 pb-12 md:pt-12 md:pb-16">
         {paragraphs(banner.content).map((para) => <p set:html={markdownify(para)} />)}
       </div>
     </div>
@@ -135,10 +136,10 @@ const arrow = `<svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke
   <!-- Villa, localisation, region -->
   {
     features.map((feature: Feature, index: number) => (
-      <section class={index % 2 === 1 ? "section bg-surface" : index === 0 ? "pb-20 md:pb-32" : "section"}>
+      <section class={index % 2 === 1 ? "py-12 md:py-16 bg-surface" : index === 0 ? "pb-12 md:pb-16" : "py-12 md:py-16"}>
         <div class="container">
           <div class="row items-center justify-between">
-            <div class={`mb-12 md:col-6 md:mb-0 ${index % 2 !== 0 ? "md:order-2" : ""}`}>
+            <div class={`mb-6 md:col-6 md:mb-0 ${index % 2 !== 0 ? "md:order-2" : ""}`}>
               {/* Ratio d'origine conserve : un format impose (4:5) recadrait
                   les photos paysage de moitie. */}
               <ImageMod
@@ -149,7 +150,7 @@ const arrow = `<svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke
                 format="webp"
               />
             </div>
-            <div class={`md:col-6 lg:col-5 ${index % 2 !== 0 ? "md:order-1" : ""}`}>
+            <div class={`md:col-6 ${index % 2 !== 0 ? "md:order-1 lg:pr-[52px]" : "lg:pl-[52px]"}`}>
               {feature.eyebrow && <span class="eyebrow">{feature.eyebrow}</span>}
               <h2 set:html={markdownify(feature.title)} class="mb-8" />
               <p set:html={markdownify(feature.content)} class="lead mb-8" />
@@ -159,7 +160,7 @@ const arrow = `<svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke
                 ))}
               </ul>
               {feature.button.enable && (
-                <a class="btn-link mt-10" href={feature.button.link}>
+                <a class="btn-link mt-5" href={feature.button.link}>
                   {feature.button.label}
                   <Fragment set:html={arrow} />
                 </a>
@@ -172,7 +173,7 @@ const arrow = `<svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke
   }
 
   <!-- Vos hotes + FAQ -->
-  <section class="section">
+  <section class="pb-12 md:pb-16">
     <div class="container">
       <div class="row justify-between">
         <div class="mb-16 lg:col-5 lg:mb-0">
@@ -185,7 +186,8 @@ const arrow = `<svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke
 
         <div class="lg:col-6">
           <h2 class="eyebrow">{t.eyebrow_faq}</h2>
-          <div>
+          {/* Pas de filet sous la derniere question : le filet du Carnet suit. */}
+          <div class="[&>.accordion:last-child]:border-b-0">
             {faqContent.map(({ title, content }: { title: string; content: string }) => (
               <AccordionItem title={title}>
                 <p set:html={markdownify(content)} />
@@ -198,20 +200,24 @@ const arrow = `<svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke
   </section>
 
   <!-- Carnet -->
-  <section class="pb-20 md:pb-32">
+  <section class="pb-12 md:pb-16">
     <div class="container">
-      <div class="flex flex-wrap items-end justify-between gap-6 border-t border-border pt-20 md:pt-28">
+      <div class="flex flex-wrap items-end justify-between gap-6 border-t border-border pt-12 md:pt-16">
         <div>
           <span class="eyebrow">{t.eyebrow_blog}</span>
           <h2>{t.latest_posts}</h2>
         </div>
         <a class="btn-link" href={slugSelector("/blog", lang as string)}>{t.see_all_posts}</a>
       </div>
-      <div class="row mt-12 md:mt-16">
+      <div class="row mt-10 md:mt-12">
         {
-          shuffledPosts.map((post) => (
-            <div class="mb-12 md:col-6 lg:col-4 lg:mb-0">
-              <BlogCard data={post} />
+          shuffledPosts.map((post, i) => (
+            <div class="mb-8 md:col-6 md:mb-12 lg:col-4 lg:mb-0">
+              <BlogCard data={post} compact />
+              {/* Trait de separation entre articles empiles (mobile). */}
+              {i < shuffledPosts.length - 1 && (
+                <hr class="mx-auto mt-4 -mb-4 w-1/4 border-t border-border md:hidden" />
+              )}
             </div>
           ))
         }
@@ -229,10 +235,10 @@ const arrow = `<svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke
       class="absolute inset-0 h-full w-full object-cover opacity-40"
       format="webp"
     />
-    <div class="container relative flex flex-col items-center gap-6 py-28 text-center text-white md:py-36">
+    <div class="container relative flex flex-col items-center gap-6 py-16 text-center text-white">
       <span class="eyebrow mb-0 text-accent">{t.eyebrow_booking}</span>
       <h2 class="text-white">{t.cta_title}</h2>
-      <p class="lead text-white/90">{t.cta_text.replace("{price}", String(lowestRate))}</p>
+      <p class="lead text-white/90">{ctaText}</p>
       <a class="btn btn-accent mt-2" href={bookUrl}>{t.cta_button}</a>
     </div>
   </section>

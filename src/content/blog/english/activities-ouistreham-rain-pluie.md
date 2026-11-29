@@ -12,6 +12,19 @@ draft: false
 
 Located on the Normandy coast, Ouistreham is a popular destination for its beaches, charm, and historical heritage. But what to do when the weather turns and rain clouds appear? No need to worry—this town and its surroundings are packed with interesting activities for rainy days. Here’s a list of ideas to make the most of your visit, even in wet weather.
 
+<h2> A Movie Screening</h2>
+
+Le Cabieu in Ouistreham  
+This local cinema offers a varied program, from blockbusters to indie films, along with children’s screenings. Its cozy ambiance makes it a perfect refuge on rainy days. [More info](https://www.ouistreham-rivabella.fr/sortir/cinema-le-cabieu/)
+
+<h2> Indoor Games</h2>
+
+<h3> Escape Games</h3>
+Nearby escape games provide a fun and weatherproof activity. [More info](https://www.olomap.fr/s/note+proximite-escape+game-ouistreham)
+
+<h3> Bowling and Laser Tag</h3>
+Perfect for a family outing, these activities offer a chance to unwind while having fun. [More info](https://top10bowling.fr/07106821/Bowling_du_Calvados_%C3%A0_Mondeville)
+
 <h2> Explore the Heritage and Castles</h2>
 
 <h3> Château de Bénouville</h3>
@@ -57,11 +70,6 @@ What better way to forget bad weather than a day of relaxation? Head to Ouistreh
 <h3> Yoga and Meditation</h3>
 Some centers also offer yoga or meditation classes to help you refocus while listening to the calming sound of rain.
 
-<h2> A Movie Screening</h2>
-
-Le Cabieu in Ouistreham  
-This local cinema offers a varied program, from blockbusters to indie films, along with children’s screenings. Its cozy ambiance makes it a perfect refuge on rainy days. [More info](https://www.ouistreham-rivabella.fr/sortir/cinema-le-cabieu/)
-
 <h2> Creative Workshops</h2>
 
 <h3> Normandy Cooking Classes</h3>
@@ -88,14 +96,6 @@ Some regional markets, such as those in Caen, are covered, allowing you to disco
 <h2> Calvados and the Cider Route</h2>
 
 Take a tour of the cider route in Pays d’Auge, where 18 producers open their cellars. Guided tours explain the production of calvados, Normandy’s iconic brandy. Tastings at the end of each visit let you appreciate its rich variety of flavors. [More info](https://www.calvados-tourisme.com/offre/route-du-cidre/)
-
-<h2> Indoor Games</h2>
-
-<h3> Escape Games</h3>
-Nearby escape games provide a fun and weatherproof activity. [More info](https://www.olomap.fr/s/note+proximite-escape+game-ouistreham)
-
-<h3> Bowling and Laser Tag</h3>
-Perfect for a family outing, these activities offer a chance to unwind while having fun. [More info](https://top10bowling.fr/03486637/Bowling_du_Calvados_%C3%A0_Mondeville)
 
 <h2> Local Museums</h2>
 

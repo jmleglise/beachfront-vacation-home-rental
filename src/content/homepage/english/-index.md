@@ -175,7 +175,7 @@ banner:
   Imagine waking up to breathtaking views of the sea and having the chance to reach the beach right at the end of the garden.
   Enjoy the pleasures of swimming, barbecues in the garden, aperitifs at sunset, and discovering this region rich in activities.
   True luxury is the privileged setting of your waterfront vacation home. Whether for a weekend, a week...
-  The villa is perfect for a spacious stay for 6 people, whether with family or friends. Private parking is available to park 2 cars in the driveway."
+  The villa is perfect for a spacious stay for 6 people, whether with family or friends. Private parking is available to park 3 cars in the driveway."
   images:
     - src: "/images/compo_accueil.jpg"
       alt: "Villa Tamaris, a beachfront rental in Normandy with stunning sea views."
@@ -267,13 +267,13 @@ nous:
 # FAQ
 faqContent:
   - title: "Can the vacation home be rented for a weekend ?"
-    content: "Renting the house requires putting everything in order to make you feel at home. This takes a lot of effort! So during school holidays, we prefer weekly rentals from Sunday to Sunday. In the low season, a minimum of 3 nights is required."
+    content: "Yes! Renting the house requires putting everything in order to make you feel at home, and this takes a lot of effort. So during school holidays, we prefer weekly stays. In the low season, the minimum is 2 nights. And in any case, tell us about your plans!"
   - title: "Is parking available?"
-    content: "Yes, on the property, 2 vehicles can be parked one behind the other."
+    content: "Yes, on the property, 3 vehicles can be parked one behind the other."
   - title: "Does this vacation rental have a pool ?"
     content: "The beach is in front of the garden! And the Aquabella aquatic complex in Ouistreham is just a 4-minute bike ride away. (70m water slide, splashpad, and a solarium to relax with your feet in the sand. Various aquatic activities are scheduled throughout the year: aquabike classes, aquafitness, baby swimming, etc. Around €6 per day per person.)"
   - title: "Is the rental suitable for babies or people with reduced mobility ?"
-    content: "Unfortunately, neither. We do not have baby equipment. The stairs are currently not secured. For people with reduced mobility, there are 2 bedrooms on the ground floor, but the shower rooms, WCs, kitchen and living room are upstairs."
+    content: "Unfortunately, not entirely. The stairs are not secured and have no handrail. However, our concierge service can rent you a complete set of baby equipment. For people with reduced mobility, there is 1 bedroom on the ground floor, with a shower room and a WC, but the kitchen and living room are upstairs."
   - title: "What are the amenities of the house ?"
     content: "The house is fully equipped, as it is our primary residence. Fully equipped kitchen, garden with gas barbecue and gas plancha, washing machine, dryer, dishwasher, Nespresso coffee maker, toaster... powerfull Internet, But no TV."
   - title: "How far is the vacation home from the beach ?"

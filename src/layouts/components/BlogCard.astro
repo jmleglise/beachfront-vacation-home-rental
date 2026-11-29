@@ -10,7 +10,8 @@ import ImageMod from "./ImageMod.astro";
 
 // headingLevel : niveau semantique du titre selon la page (h2 sous un H1
 // de liste, h3 sous un titre de section). Le style visuel reste .card-title.
-const { data, headingLevel = "h3" } = Astro.props;
+// compact : ecarts resserres sous la photo (accueil).
+const { data, headingLevel = "h3", compact = false } = Astro.props;
 const { title, image, date, categories } = data.data;
 
 const lang = getLangFromUrl(Astro.url);
@@ -32,7 +33,7 @@ const Heading = headingLevel;
 <article class="group relative flex h-full flex-col">
   {
     image && (
-      <div class="mb-6 overflow-hidden">
+      <div class={`${compact ? "mb-2" : "mb-6"} overflow-hidden`}>
         <ImageMod
           class="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           src={image}
@@ -44,7 +45,7 @@ const Heading = headingLevel;
       </div>
     )
   }
-  <ul class="meta mb-3">
+  <ul class={`meta ${compact ? "mb-1" : "mb-3"}`}>
     {categories.map((category: string) => <li>{humanize(category)}</li>)}
     {date && (
       <li>

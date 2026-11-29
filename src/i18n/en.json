@@ -57,6 +57,6 @@
   "eyebrow_booking": "Booking",
   "eyebrow_place": "Ouistreham · Calvados · Normandy",
   "cta_title": "The sea from your bed",
-  "cta_text": "From €{price} per night in low season, for stays of 7 nights or more.",
+  "cta_text": "From €{min} to €{max} per night depending on the season.",
   "cta_button": "Choose my dates"
 }
