@@ -33,13 +33,13 @@
     "font_size": {
       "base": "17",
       "h1": "4.5rem",
-      "h1_sm": "2.5rem",
+      "h1_sm": "2rem",
       "h2": "3.25rem",
-      "h2_sm": "2.25rem",
+      "h2_sm": "1.75rem",
       "h3": "2rem",
-      "h3_sm": "1.75rem",
+      "h3_sm": "1.5rem",
       "h4": "1.625rem",
-      "h4_sm": "1.5rem",
+      "h4_sm": "1.375rem",
       "h5": "1.375rem",
       "h6": "1.125rem"
     }

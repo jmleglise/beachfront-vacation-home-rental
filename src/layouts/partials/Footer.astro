@@ -10,7 +10,7 @@ import {
 const lang = getLangFromUrl(Astro.url);
 const t = await getTranslations(lang as string);
 const year = new Date().getFullYear();
-const linkClass = "inline-block py-1 text-white transition-colors hover:text-accent";
+const linkClass = "inline-flex min-h-[44px] items-center text-white md:inline-block md:min-h-0 md:py-1 transition-colors hover:text-accent";
 ---
 
 <footer class="bg-primary-dark text-white/70">
@@ -23,7 +23,7 @@ const linkClass = "inline-block py-1 text-white transition-colors hover:text-acc
 
       <div class="mb-12 sm:col-6 lg:col-3 lg:mb-0">
         <h2 class="eyebrow text-accent">{t.footer_nav}</h2>
-        <ul class="space-y-2 text-[15px]">
+        <ul class="text-[15px] md:space-y-2">
           {
             t.main.map((item: any) => (
               <li>

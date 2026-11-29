@@ -13,13 +13,13 @@ const {
 }: { title?: string; lead?: string; image?: string; imageAlt?: string } = Astro.props;
 ---
 
-<section class="pt-4 md:pt-6">
+<section class="md:pt-6">
   <div class="container">
     {
       image ? (
-        <div class="relative">
+        <div class="relative -mx-5 md:mx-0">
           <ImageMod
-            class="aspect-[16/9] w-full object-cover"
+            class="aspect-[4/3] w-full object-cover md:aspect-[16/9]"
             src={image}
             width={1200}
             height={675}
