@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ReactDOM from "react-dom";
 import { Calendar as CalendarIcon, X } from "lucide-react";
 import * as Popover from "@radix-ui/react-popover";
@@ -7,6 +7,12 @@ import type { DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import theme from "../config/theme.json";
 import { CLEANING_FEE, DOUBLE_BED_RATE, LEAD_DAYS, MAX_TRAVELERS, MIN_NIGHTS, SEASON_PRICING, SINGLE_BED_RATE, TOWEL_RATE } from "../config/bookingConstants";
+
+// Site key Turnstile : publique par conception (elle est visible dans le HTML servi).
+// PUBLIC_TURNSTILE_SITE_KEY permet de la surcharger au build (ex. cle de test en local).
+const DEFAULT_TURNSTILE_SITE_KEY = "0x4AAAAAADR24rioG3oDiBjg";
+// Doit correspondre a TURNSTILE_ACTION dans functions/api/reserve.ts.
+const TURNSTILE_ACTION = "reserve";
 
 type Props = {
   lang: string;
@@ -238,28 +244,53 @@ export default function BookingConfigurator({ lang, apiKey, calendarId, turnstil
     }
   }, [isMobile, calendarOpen]);
 
+  // Widget Turnstile en rendu explicite : l'identifiant est conserve pour
+  // reinitialiser le widget apres chaque envoi (un token n'est valable qu'une fois).
+  const turnstileWidgetId = useRef<string | null>(null);
+  const siteKey = turnstileSiteKey || DEFAULT_TURNSTILE_SITE_KEY;
+
   useEffect(() => {
     const container = document.getElementById("turnstile-container");
-    if (!container || !turnstileSiteKey) return;
+    if (!container || !siteKey) return;
+    let cancelled = false;
     const loadTurnstile = () => {
-      if ((window as any).turnstile) {
-        (window as any).turnstile.render("#turnstile-container", {
-          sitekey: turnstileSiteKey,
-          callback: (token: string) => setTurnstileToken(token),
-        });
-      }
+      const turnstile = (window as any).turnstile;
+      if (cancelled || !turnstile || turnstileWidgetId.current !== null) return;
+      turnstileWidgetId.current = turnstile.render(container, {
+        sitekey: siteKey,
+        action: TURNSTILE_ACTION,
+        language: lang === "fr" ? "fr" : "en",
+        callback: (token: string) => setTurnstileToken(token),
+        "expired-callback": () => setTurnstileToken(null),
+        "error-callback": () => setTurnstileToken(null),
+      });
     };
-    if (!(window as any).turnstile) {
-      const script = document.createElement("script");
-      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      script.async = true;
-      script.defer = true;
-      script.onload = loadTurnstile;
-      document.body.appendChild(script);
-    } else {
+    if ((window as any).turnstile) {
       loadTurnstile();
+    } else {
+      let script = document.querySelector<HTMLScriptElement>('script[src^="https://challenges.cloudflare.com/turnstile/v0/api.js"]');
+      if (!script) {
+        script = document.createElement("script");
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        document.body.appendChild(script);
+      }
+      script.addEventListener("load", loadTurnstile);
     }
-  }, [turnstileSiteKey]);
+    return () => {
+      cancelled = true;
+      const turnstile = (window as any).turnstile;
+      if (turnstile && turnstileWidgetId.current !== null) turnstile.remove(turnstileWidgetId.current);
+      turnstileWidgetId.current = null;
+    };
+  }, [siteKey, lang]);
+
+  const resetTurnstile = () => {
+    setTurnstileToken(null);
+    const turnstile = (window as any).turnstile;
+    if (turnstile && turnstileWidgetId.current !== null) turnstile.reset(turnstileWidgetId.current);
+  };
 
   useEffect(() => {
     const load = async () => {
@@ -420,6 +451,9 @@ export default function BookingConfigurator({ lang, apiKey, calendarId, turnstil
       else setSubmitStatus("error");
     } catch {
       setSubmitStatus("error");
+    } finally {
+      // Token consomme par siteverify : nouveau defi avant toute nouvelle tentative.
+      resetTurnstile();
     }
   };
 
