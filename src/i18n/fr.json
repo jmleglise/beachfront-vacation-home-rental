@@ -57,6 +57,6 @@
   "eyebrow_booking": "Réservation",
   "eyebrow_place": "Ouistreham · Calvados · Normandie",
   "cta_title": "La mer depuis votre lit",
-  "cta_text": "À partir de {price} € la nuit en basse saison, pour 7 nuits et plus.",
+  "cta_text": "De {min} € à {max} € la nuit selon la saison.",
   "cta_button": "Choisir mes dates"
 }
