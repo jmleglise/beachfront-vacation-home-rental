@@ -3,6 +3,7 @@ import ReactDOM from "react-dom";
 import { Calendar as CalendarIcon, X } from "lucide-react";
 import * as Popover from "@radix-ui/react-popover";
 import { DayPicker } from "react-day-picker";
+import { enUS, fr } from "react-day-picker/locale";
 import type { DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import theme from "../config/theme.json";
@@ -490,11 +491,19 @@ export default function BookingConfigurator({ lang, apiKey, calendarId, turnstil
   const labelStyles = "mb-1 block text-sm font-medium text-text";
   // Ligne libelle / controle : colonne controle de largeur fixe pour aligner tous les champs
   const rowStyles = "grid grid-cols-[minmax(0,1fr)_minmax(0,11rem)] items-center gap-4 sm:grid-cols-[minmax(0,1fr)_12rem]";
-  const panelStyles = "mb-4 rounded-lg bg-surface p-5";
+  const panelStyles = "mb-4 rounded-lg bg-surface p-4 sm:p-5";
 
   // DayPicker props partagés desktop et mobile
   const dayPickerProps = {
     mode: "range" as const,
+    locale: lang === "fr" ? fr : enUS,
+    // Mois avec majuscule initiale (la locale fr renvoie « novembre 2026 »).
+    formatters: {
+      formatCaption: (month: Date) => {
+        const label = new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-US", { month: "long", year: "numeric" }).format(month);
+        return label.charAt(0).toUpperCase() + label.slice(1);
+      },
+    },
     selected: date,
     onSelect: handleSelect,
     defaultMonth: date?.from,
@@ -544,7 +553,7 @@ export default function BookingConfigurator({ lang, apiKey, calendarId, turnstil
   );
 
   return (
-    <section className="max-w-3xl rounded-lg border border-border bg-body p-4 sm:p-6">
+    <section className="max-w-3xl bg-body sm:rounded-lg sm:border sm:border-border sm:p-6">
       <GlobalTooltip text={tooltipText} anchorEl={tooltipAnchor} />
 
       <div className={panelStyles}>
@@ -747,7 +756,7 @@ export default function BookingConfigurator({ lang, apiKey, calendarId, turnstil
                 <td className="py-2.5 pr-3 text-sm text-light">{towels ? `${guests} x ${TOWEL_RATE}€` : "-"}</td>
                 <td className="py-2.5 text-right font-medium text-dark">{towelsPrice}€</td>
               </tr>
-              <tr className="font-secondary text-h5 font-medium text-dark">
+              <tr className="text-lg font-medium text-dark">
                 <td className="pt-4">{t.total}</td>
                 <td className="pt-4"></td>
                 <td className="pt-4 text-right">{total}€</td>

@@ -1,6 +1,6 @@
 // Rythme vertical : deux tailles de section seulement.
 .section {
-  @apply py-20 md:py-32;
+  @apply py-14 md:py-32;
   &-sm {
     @apply py-14 md:py-20;
   }
@@ -8,7 +8,7 @@
 
 // Corps de page place sous un PageHeader.
 .page-body {
-  @apply pb-20 pt-12 md:pb-32 md:pt-16;
+  @apply pb-14 pt-10 md:pb-32 md:pt-16;
 }
 
 // Conteneur unique (le plugin container de Tailwind est desactive).
@@ -19,11 +19,11 @@
 // Titre integre a une grande image (accueil et en-tetes de page).
 // Mobile : sous l'image. A partir de md : en surimpression sur un degrade.
 .hero-caption {
-  @apply pointer-events-none mt-8 md:absolute md:inset-x-0 md:bottom-0 md:z-10 md:mt-0 md:bg-gradient-to-t md:from-primary-dark/80 md:via-primary-dark/25 md:to-transparent md:px-7 md:pb-12 md:pt-32 lg:px-11;
+  @apply pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-primary-dark/80 via-primary-dark/25 to-transparent px-5 pb-6 pt-20 md:px-7 md:pb-12 md:pt-32 lg:px-11;
 }
 
 .hero-title {
-  @apply max-w-5xl md:text-white;
+  @apply max-w-5xl text-white;
 }
 
 // Petit intitule en capitales espacees, au-dessus des titres.
@@ -100,7 +100,7 @@
 .key-icon {
   @apply block text-accent md:mb-1;
   svg {
-    @apply h-7 w-auto md:h-9;
+    @apply h-6 w-auto md:h-9;
   }
   // Epaisseur de trait identique quel que soit le viewBox du picto.
   svg * {

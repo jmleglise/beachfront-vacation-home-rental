@@ -186,6 +186,17 @@ const slides = banners
     background: #fff;
   }
 
+  /* Mobile : titre en surimpression en bas de l'image, les puces le
+     chevaucheraient ; fleches et balayage suffisent. */
+  @media (max-width: 767px) {
+    .hp-slider {
+      aspect-ratio: 4 / 3;
+    }
+    .hp-slider__dots {
+      display: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .hp-slider__track {
       scroll-behavior: auto;
