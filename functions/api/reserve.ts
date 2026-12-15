@@ -129,11 +129,15 @@ export const onRequestPost = async (context: CFContext) => {
       }).format(d);
     const datesText = `Du ${formatDateFr(fromDate)} au ${formatDateFr(toDate)} (${nightsCount} nuits)`;
 
+    // Champs libres saisis par le client : échappés avant insertion dans le HTML du mail.
+    const text = (v: unknown) => escapeHtml(typeof v === "string" || typeof v === "number" ? String(v) : "");
+    const multiline = (v: unknown) => text(v).replace(/\r?\n/g, "<br>") || "-";
+
     const emailHtml = `
 <div style="font-family: sans-serif; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
   <h2 style="border-bottom: 2px solid #eee; padding-bottom: 10px;">Nouvelle Réservation</h2>
   <p><strong>Dates du séjour:</strong> ${datesText}</p>
-  <p><strong>Nom:</strong> ${data.firstName} ${data.lastName}<br><strong>Email:</strong> ${data.email}<br><strong>Téléphone:</strong> ${data.phone}<br><strong>Adresse Postale:</strong><br>${(data.postalAddress || "-").replace(/\n/g, "<br>")}</p>
+  <p><strong>Nom:</strong> ${text(data.firstName)} ${text(data.lastName)}<br><strong>Email:</strong> ${text(data.email)}<br><strong>Téléphone:</strong> ${text(data.phone)}<br><strong>Adresse Postale:</strong><br>${multiline(data.postalAddress)}</p>
   <p><strong>Configuration des chambres:</strong><br>Suite: ${suiteBed}<br>Chambre 2: ${room2Bed}<br>Chambre 3: ${room3Bed}<br>Total: ${doubleBeds} lit(s) double(s), ${singleBeds} lit(s) simple(s)</p>
   <table style="width: 100%; border-collapse: collapse; margin: 20px 0;"><tbody>
       <tr><td style="padding: 10px; border-bottom: 1px solid #eee;">Nuitées (${nightsCount} nuits)</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; color: #666;">${nightsBreakdownText}</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">${totalNightsPrice}€</td></tr>
@@ -143,13 +147,13 @@ export const onRequestPost = async (context: CFContext) => {
       <tr style="font-weight: bold;"><td colspan="2" style="padding: 10px;">TOTAL</td><td style="padding: 10px; text-align: right;">${total}€</td></tr>
   </tbody></table>
   ${totalMismatchHtml}
-  <p><strong>Message:</strong><br>${(data.message || "-").replace(/\n/g, "<br>")}</p>
+  <p><strong>Message:</strong><br>${multiline(data.message)}</p>
 </div>`;
 
     const sendEmailResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${context.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: "onboarding@resend.dev", to: "jmleglise@gmail.com", subject: `✨ Nouvelle Réservation - ${data.firstName} ${data.lastName}`, html: emailHtml }),
+      body: JSON.stringify({ from: "onboarding@resend.dev", to: "jmleglise@gmail.com", subject: `✨ Nouvelle Réservation - ${String(data.firstName ?? "")} ${String(data.lastName ?? "")}`.replace(/[\r\n]+/g, " "), html: emailHtml }),
     });
 
     if (!sendEmailResponse.ok) throw new Error("Failed to dispatch email via Resend");
