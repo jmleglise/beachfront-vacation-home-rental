@@ -1,4 +1,6 @@
-import { CLEANING_FEE, DOUBLE_BED_RATE, SEASON_PRICING, SINGLE_BED_RATE, TOWEL_RATE } from "../../src/config/bookingConstants";
+import { nightsBetween, parseDayKey } from "../../src/lib/utils/dayKey";
+import { CLEANING_FEE, MAX_TRAVELERS, MIN_NIGHTS, TOWEL_RATE } from "../../src/config/bookingConstants";
+import { computePrice, ROOM_BED_OPTIONS, SUITE_BED_OPTIONS } from "../../src/lib/pricing";
 
 type CFContext = {
   request: Request;
@@ -9,6 +11,12 @@ type CFContext = {
 const TURNSTILE_ACTION = "reserve";
 // Hostnames de production acceptes si TURNSTILE_HOSTNAMES n'est pas defini.
 const DEFAULT_TURNSTILE_HOSTNAMES = ["www.location-maison-mer.fr", "location-maison-mer.fr"];
+
+// Borne haute de sécurité sur la durée d'un séjour (le calendrier n'en impose pas).
+const MAX_NIGHTS = 365;
+
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 const jsonResponse = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -63,73 +71,89 @@ export const onRequestPost = async (context: CFContext) => {
       return jsonResponse({ error: "Invalid captcha response" }, 403);
     }
 
-    let highNightsCount = 0;
-    let lowNightsCount = 0;
-    const nightsCount = data.nights || 0;
-    const isLongStay = nightsCount >= 7;
+    // Dates calendaires "YYYY-MM-DD" (cf. src/lib/utils/dayKey.ts). Le Worker tourne en UTC :
+    // toutes les lectures se font en UTC pour conserver le jour choisi par le client.
+    const fromDate = parseDayKey(data?.fromDate);
+    const toDate = parseDayKey(data?.toDate);
+    if (!fromDate || !toDate) return jsonResponse({ error: "Invalid dates" }, 400);
+    const nightsCount = nightsBetween(fromDate, toDate);
+    if (nightsCount < MIN_NIGHTS || nightsCount > MAX_NIGHTS) return jsonResponse({ error: "Invalid dates" }, 400);
 
-    if (data.fromDate && data.toDate && nightsCount > 0) {
-      const start = new Date(data.fromDate);
-      for (let i = 0; i < nightsCount; i++) {
-        const d = new Date(start);
-        d.setDate(start.getDate() + i);
-        if (SEASON_PRICING.HIGH_SEASON_MONTHS.includes(d.getMonth())) highNightsCount++;
-        else lowNightsCount++;
-      }
+    // Toutes les valeurs du prix sont recalculées ici ; seules les entrées brutes du formulaire sont lues.
+    const guests = data.guests;
+    if (!Number.isInteger(guests) || guests < 1 || guests > MAX_TRAVELERS) return jsonResponse({ error: "Invalid guests" }, 400);
+    const { suiteBed, room2Bed, room3Bed } = data;
+    if (!SUITE_BED_OPTIONS.includes(suiteBed) || !ROOM_BED_OPTIONS.includes(room2Bed) || !ROOM_BED_OPTIONS.includes(room3Bed)) {
+      return jsonResponse({ error: "Invalid beds" }, 400);
     }
+    const linens = data.linens === true;
+    const towels = data.towels === true;
 
-    const currentHRate = isLongStay ? SEASON_PRICING.HIGH_LONG_RATE : SEASON_PRICING.HIGH_SHORT_RATE;
-    const currentLRate = isLongStay ? SEASON_PRICING.LOW_LONG_RATE : SEASON_PRICING.LOW_SHORT_RATE;
-    const totalNightsPrice = highNightsCount * currentHRate + lowNightsCount * currentLRate;
+    const price = computePrice({
+      nightMonths: Array.from({ length: nightsCount }, (_, i) => {
+        const d = new Date(fromDate);
+        d.setUTCDate(fromDate.getUTCDate() + i);
+        return d.getUTCMonth();
+      }),
+      guests,
+      suiteBed,
+      room2Bed,
+      room3Bed,
+      linens,
+      towels,
+    });
+    const { highNights, lowNights, hRate, lRate, totalNightsPrice, doubleBeds, singleBeds, beddingPrice, towelsPrice, total } = price;
 
     const nightsBreakdownText =
-      highNightsCount > 0 && lowNightsCount > 0
-        ? `${highNightsCount} x ${currentHRate}€ (Haute Saison) + ${lowNightsCount} x ${currentLRate}€ (Basse Saison)`
-        : highNightsCount > 0
-          ? `${nightsCount} x ${currentHRate}€ (Haute Saison)`
-          : `${nightsCount} x ${currentLRate}€ (Basse Saison)`;
+      highNights > 0 && lowNights > 0
+        ? `${highNights} x ${hRate}€ (Haute Saison) + ${lowNights} x ${lRate}€ (Basse Saison)`
+        : highNights > 0
+          ? `${nightsCount} x ${hRate}€ (Haute Saison)`
+          : `${nightsCount} x ${lRate}€ (Basse Saison)`;
 
-    const beddingPrice = data.linens ? data.doubleBeds * DOUBLE_BED_RATE + data.singleBeds * SINGLE_BED_RATE : 0;
-    const towelsPrice = data.towels ? data.guests * TOWEL_RATE : 0;
+    // Écart avec le total affiché au client : signalé dans le mail, sans bloquer la demande.
+    const clientTotal = data.totalPrice;
+    const totalMismatchHtml =
+      clientTotal !== total
+        ? `<p style="color: #b00020;"><strong>Attention :</strong> total affiché au client ${escapeHtml(String(clientTotal))}€, différent du total recalculé ${total}€.</p>`
+        : "";
 
     // Formatage des dates identique à l'affichage du formulaire
-    const formatDateFr = (isoStr: string) => {
-      const d = new Date(isoStr);
-      const year = d.getFullYear();
-      const month = d.getMonth();
-      const day = d.getDate();
-      const fixedDate = new Date(year, month, day, 12, 0, 0);
-      return new Intl.DateTimeFormat("fr-FR", {
+    const formatDateFr = (d: Date) =>
+      new Intl.DateTimeFormat("fr-FR", {
         weekday: "long",
         day: "numeric",
         month: "long",
         year: "numeric",
-      }).format(fixedDate);
-    };
-    const datesText = data.fromDate && data.toDate
-      ? `Du ${formatDateFr(data.fromDate)} au ${formatDateFr(data.toDate)} (${nightsCount} nuits)`
-      : "-";
+        timeZone: "UTC",
+      }).format(d);
+    const datesText = `Du ${formatDateFr(fromDate)} au ${formatDateFr(toDate)} (${nightsCount} nuits)`;
+
+    // Champs libres saisis par le client : échappés avant insertion dans le HTML du mail.
+    const text = (v: unknown) => escapeHtml(typeof v === "string" || typeof v === "number" ? String(v) : "");
+    const multiline = (v: unknown) => text(v).replace(/\r?\n/g, "<br>") || "-";
 
     const emailHtml = `
 <div style="font-family: sans-serif; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
   <h2 style="border-bottom: 2px solid #eee; padding-bottom: 10px;">Nouvelle Réservation</h2>
   <p><strong>Dates du séjour:</strong> ${datesText}</p>
-  <p><strong>Nom:</strong> ${data.firstName} ${data.lastName}<br><strong>Email:</strong> ${data.email}<br><strong>Téléphone:</strong> ${data.phone}<br><strong>Adresse Postale:</strong><br>${(data.postalAddress || "-").replace(/\n/g, "<br>")}</p>
-  <p><strong>Configuration des chambres:</strong><br>Suite: ${data.suiteBed}<br>Chambre 2: ${data.room2Bed}<br>Chambre 3: ${data.room3Bed}<br>Total: ${data.doubleBeds} lit(s) double(s), ${data.singleBeds} lit(s) simple(s)</p>
+  <p><strong>Nom:</strong> ${text(data.firstName)} ${text(data.lastName)}<br><strong>Email:</strong> ${text(data.email)}<br><strong>Téléphone:</strong> ${text(data.phone)}<br><strong>Adresse Postale:</strong><br>${multiline(data.postalAddress)}</p>
+  <p><strong>Configuration des chambres:</strong><br>Suite: ${suiteBed}<br>Chambre 2: ${room2Bed}<br>Chambre 3: ${room3Bed}<br>Total: ${doubleBeds} lit(s) double(s), ${singleBeds} lit(s) simple(s)</p>
   <table style="width: 100%; border-collapse: collapse; margin: 20px 0;"><tbody>
-      <tr><td style="padding: 10px; border-bottom: 1px solid #eee;">Nuitées (${data.nights} nuits)</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; color: #666;">${nightsBreakdownText}</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">${totalNightsPrice}€</td></tr>
+      <tr><td style="padding: 10px; border-bottom: 1px solid #eee;">Nuitées (${nightsCount} nuits)</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; color: #666;">${nightsBreakdownText}</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">${totalNightsPrice}€</td></tr>
       <tr><td style="padding: 10px; border-bottom: 1px solid #eee;">Ménage</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; color: #666;">Inclus</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">${CLEANING_FEE}€</td></tr>
-      <tr><td style="padding: 10px; border-bottom: 1px solid #eee;">Lits</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; color: #666;">${data.doubleBeds}xDB + ${data.singleBeds}xSB</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">${beddingPrice}€</td></tr>
-      <tr><td style="padding: 10px; border-bottom: 1px solid #eee;">Serviettes</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; color: #666;">${data.towels ? data.guests + " x " + TOWEL_RATE + "€" : "-"}</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">${towelsPrice}€</td></tr>
-      <tr style="font-weight: bold;"><td colspan="2" style="padding: 10px;">TOTAL</td><td style="padding: 10px; text-align: right;">${data.totalPrice}€</td></tr>
+      <tr><td style="padding: 10px; border-bottom: 1px solid #eee;">Lits</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; color: #666;">${doubleBeds}xDB + ${singleBeds}xSB</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">${beddingPrice}€</td></tr>
+      <tr><td style="padding: 10px; border-bottom: 1px solid #eee;">Serviettes</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; color: #666;">${towels ? guests + " x " + TOWEL_RATE + "€" : "-"}</td><td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">${towelsPrice}€</td></tr>
+      <tr style="font-weight: bold;"><td colspan="2" style="padding: 10px;">TOTAL</td><td style="padding: 10px; text-align: right;">${total}€</td></tr>
   </tbody></table>
-  <p><strong>Message:</strong><br>${(data.message || "-").replace(/\n/g, "<br>")}</p>
+  ${totalMismatchHtml}
+  <p><strong>Message:</strong><br>${multiline(data.message)}</p>
 </div>`;
 
     const sendEmailResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${context.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: "onboarding@resend.dev", to: "jmleglise@gmail.com", subject: `✨ Nouvelle Réservation - ${data.firstName} ${data.lastName}`, html: emailHtml }),
+      body: JSON.stringify({ from: "onboarding@resend.dev", to: "jmleglise@gmail.com", subject: `✨ Nouvelle Réservation - ${String(data.firstName ?? "")} ${String(data.lastName ?? "")}`.replace(/[\r\n]+/g, " "), html: emailHtml }),
     });
 
     if (!sendEmailResponse.ok) throw new Error("Failed to dispatch email via Resend");
