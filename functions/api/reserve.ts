@@ -1,3 +1,4 @@
+import { parseDayKey } from "../../src/lib/utils/dayKey";
 import { CLEANING_FEE, DOUBLE_BED_RATE, SEASON_PRICING, SINGLE_BED_RATE, TOWEL_RATE } from "../../src/config/bookingConstants";
 
 type CFContext = {
@@ -68,12 +69,19 @@ export const onRequestPost = async (context: CFContext) => {
     const nightsCount = data.nights || 0;
     const isLongStay = nightsCount >= 7;
 
-    if (data.fromDate && data.toDate && nightsCount > 0) {
-      const start = new Date(data.fromDate);
+    // Dates calendaires "YYYY-MM-DD" (cf. src/lib/utils/dayKey.ts). Le Worker tourne en UTC :
+    // toutes les lectures se font en UTC pour conserver le jour choisi par le client.
+    const fromDate = data.fromDate ? parseDayKey(data.fromDate) : null;
+    const toDate = data.toDate ? parseDayKey(data.toDate) : null;
+    if ((data.fromDate && !fromDate) || (data.toDate && !toDate)) {
+      return jsonResponse({ error: "Invalid dates" }, 400);
+    }
+
+    if (fromDate && toDate && nightsCount > 0) {
       for (let i = 0; i < nightsCount; i++) {
-        const d = new Date(start);
-        d.setDate(start.getDate() + i);
-        if (SEASON_PRICING.HIGH_SEASON_MONTHS.includes(d.getMonth())) highNightsCount++;
+        const d = new Date(fromDate);
+        d.setUTCDate(fromDate.getUTCDate() + i);
+        if (SEASON_PRICING.HIGH_SEASON_MONTHS.includes(d.getUTCMonth())) highNightsCount++;
         else lowNightsCount++;
       }
     }
@@ -93,21 +101,16 @@ export const onRequestPost = async (context: CFContext) => {
     const towelsPrice = data.towels ? data.guests * TOWEL_RATE : 0;
 
     // Formatage des dates identique à l'affichage du formulaire
-    const formatDateFr = (isoStr: string) => {
-      const d = new Date(isoStr);
-      const year = d.getFullYear();
-      const month = d.getMonth();
-      const day = d.getDate();
-      const fixedDate = new Date(year, month, day, 12, 0, 0);
-      return new Intl.DateTimeFormat("fr-FR", {
+    const formatDateFr = (d: Date) =>
+      new Intl.DateTimeFormat("fr-FR", {
         weekday: "long",
         day: "numeric",
         month: "long",
         year: "numeric",
-      }).format(fixedDate);
-    };
-    const datesText = data.fromDate && data.toDate
-      ? `Du ${formatDateFr(data.fromDate)} au ${formatDateFr(data.toDate)} (${nightsCount} nuits)`
+        timeZone: "UTC",
+      }).format(d);
+    const datesText = fromDate && toDate
+      ? `Du ${formatDateFr(fromDate)} au ${formatDateFr(toDate)} (${nightsCount} nuits)`
       : "-";
 
     const emailHtml = `

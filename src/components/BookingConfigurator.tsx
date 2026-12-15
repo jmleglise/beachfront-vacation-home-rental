@@ -8,6 +8,7 @@ import type { DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import theme from "../config/theme.json";
 import { CLEANING_FEE, DOUBLE_BED_RATE, LEAD_DAYS, MAX_TRAVELERS, MIN_NIGHTS, SEASON_PRICING, SINGLE_BED_RATE, TOWEL_RATE } from "../config/bookingConstants";
+import { toDayKey } from "../lib/utils/dayKey";
 
 // Site key Turnstile : publique par conception (elle est visible dans le HTML servi).
 // PUBLIC_TURNSTILE_SITE_KEY permet de la surcharger au build (ex. cle de test en local).
@@ -144,9 +145,6 @@ const addDays = (d: Date, n: number) => {
   x.setDate(x.getDate() + n);
   return x;
 };
-
-const toDayKey = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const formatDate = (d: Date, lang: string) => {
   const year = d.getFullYear();
@@ -446,7 +444,7 @@ export default function BookingConfigurator({ lang, apiKey, calendarId, turnstil
       const response = await fetch("/api/reserve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ firstName, lastName, email, phone, message, postalAddress, fromDate: fromDate?.toISOString(), toDate: toDate?.toISOString(), nights, guests, doubleBeds, singleBeds, suiteBed, room2Bed, room3Bed, linens, towels, totalPrice: total, turnstileToken }),
+        body: JSON.stringify({ firstName, lastName, email, phone, message, postalAddress, fromDate: fromDate ? toDayKey(fromDate) : undefined, toDate: toDate ? toDayKey(toDate) : undefined, nights, guests, doubleBeds, singleBeds, suiteBed, room2Bed, room3Bed, linens, towels, totalPrice: total, turnstileToken }),
       });
       if (response.ok) setSubmitStatus("success");
       else setSubmitStatus("error");
