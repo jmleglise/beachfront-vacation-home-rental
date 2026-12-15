@@ -22,3 +22,6 @@ export const parseDayKey = (key: unknown): Date | null => {
   if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo || date.getUTCDate() !== d) return null;
   return date;
 };
+
+/** Nombre de nuits entre deux dates issues de parseDayKey. */
+export const nightsBetween = (from: Date, to: Date) => Math.round((to.getTime() - from.getTime()) / 86_400_000);

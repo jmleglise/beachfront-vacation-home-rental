@@ -7,7 +7,8 @@ import { enUS, fr } from "react-day-picker/locale";
 import type { DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
 import theme from "../config/theme.json";
-import { CLEANING_FEE, DOUBLE_BED_RATE, LEAD_DAYS, MAX_TRAVELERS, MIN_NIGHTS, SEASON_PRICING, SINGLE_BED_RATE, TOWEL_RATE } from "../config/bookingConstants";
+import { CLEANING_FEE, DOUBLE_BED_RATE, LEAD_DAYS, MAX_TRAVELERS, MIN_NIGHTS, SINGLE_BED_RATE, TOWEL_RATE } from "../config/bookingConstants";
+import { computePrice, type BedOption } from "../lib/pricing";
 import { toDayKey } from "../lib/utils/dayKey";
 
 // Site key Turnstile : publique par conception (elle est visible dans le HTML servi).
@@ -325,37 +326,22 @@ export default function BookingConfigurator({ lang, apiKey, calendarId, turnstil
   const toDate = date?.to ? startOfDay(date.to) : undefined;
   const nights = fromDate && toDate ? Math.max(0, Math.round((toDate.getTime() - fromDate.getTime()) / 86400000)) : 0;
 
-  const bedConfig = useMemo(() => {
-    const map = { none: { doubleBeds: 0, singleBeds: 0 }, double: { doubleBeds: 1, singleBeds: 0 }, single: { doubleBeds: 0, singleBeds: 1 }, single2: { doubleBeds: 0, singleBeds: 2 } } as const;
-    const suite = map[suiteBed as keyof typeof map];
-    const r2 = map[room2Bed as keyof typeof map];
-    const r3 = map[room3Bed as keyof typeof map];
-    return { doubleBeds: suite.doubleBeds + r2.doubleBeds + r3.doubleBeds, singleBeds: suite.singleBeds + r2.singleBeds + r3.singleBeds };
-  }, [suiteBed, room2Bed, room3Bed]);
-
-  const doubleBeds = bedConfig.doubleBeds;
-  const singleBeds = bedConfig.singleBeds;
-
-  const pricingDetail = useMemo(() => {
-    let highNights = 0, lowNights = 0;
-    if (fromDate && toDate && nights > 0) {
-      for (let i = 0; i < nights; i++) {
-        const currentNight = addDays(fromDate, i);
-        if (SEASON_PRICING.HIGH_SEASON_MONTHS.includes(currentNight.getMonth())) highNights++;
-        else lowNights++;
-      }
-    }
-    const isLong = nights >= 7;
-    const hRate = isLong ? SEASON_PRICING.HIGH_LONG_RATE : SEASON_PRICING.HIGH_SHORT_RATE;
-    const lRate = isLong ? SEASON_PRICING.LOW_LONG_RATE : SEASON_PRICING.LOW_SHORT_RATE;
-    const hBase = SEASON_PRICING.HIGH_SHORT_RATE;
-    const lBase = SEASON_PRICING.LOW_SHORT_RATE;
-    return { highNights, lowNights, hRate, lRate, hBase, lBase, totalNightsPrice: highNights * hRate + lowNights * lRate };
-  }, [fromDate, toDate, nights]);
-
-  const beddingPrice = linens ? doubleBeds * DOUBLE_BED_RATE + singleBeds * SINGLE_BED_RATE : 0;
-  const towelsPrice = towels ? guests * TOWEL_RATE : 0;
-  const total = pricingDetail.totalNightsPrice + CLEANING_FEE + beddingPrice + towelsPrice;
+  // Calcul partagé avec /api/reserve (src/lib/pricing.ts). Mois de chaque nuit en heure locale.
+  const pricing = useMemo(
+    () =>
+      computePrice({
+        nightMonths: fromDate ? Array.from({ length: nights }, (_, i) => addDays(fromDate, i).getMonth()) : [],
+        guests,
+        suiteBed: suiteBed as BedOption,
+        room2Bed: room2Bed as BedOption,
+        room3Bed: room3Bed as BedOption,
+        linens,
+        towels,
+      }),
+    [fromDate, nights, guests, suiteBed, room2Bed, room3Bed, linens, towels],
+  );
+  const { doubleBeds, singleBeds, beddingPrice, towelsPrice, total } = pricing;
+  const pricingDetail = pricing;
 
   const bookedDateObjects = useMemo(() => bookedDates.map((d) => startOfDay(new Date(d))), [bookedDates]);
   const bookedDateSet = useMemo(() => new Set(bookedDateObjects.map((d) => toDayKey(d))), [bookedDateObjects]);
@@ -444,7 +430,7 @@ export default function BookingConfigurator({ lang, apiKey, calendarId, turnstil
       const response = await fetch("/api/reserve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ firstName, lastName, email, phone, message, postalAddress, fromDate: fromDate ? toDayKey(fromDate) : undefined, toDate: toDate ? toDayKey(toDate) : undefined, nights, guests, doubleBeds, singleBeds, suiteBed, room2Bed, room3Bed, linens, towels, totalPrice: total, turnstileToken }),
+        body: JSON.stringify({ firstName, lastName, email, phone, message, postalAddress, fromDate: fromDate ? toDayKey(fromDate) : undefined, toDate: toDate ? toDayKey(toDate) : undefined, nights, guests, suiteBed, room2Bed, room3Bed, linens, towels, totalPrice: total, turnstileToken }),
       });
       if (response.ok) setSubmitStatus("success");
       else setSubmitStatus("error");
